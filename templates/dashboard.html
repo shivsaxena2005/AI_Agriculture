@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriSense - Smart Agriculture Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+
+        .navbar {
+            background: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2d6a4f;
+        }
+
+        .logo::before {
+            content: "🌱";
+            margin-right: 0.5rem;
+            font-size: 1.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #666;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: #2d6a4f;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #495057;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .dashboard-title {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .upload-btn {
+            background: #2d6a4f;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: background 0.3s;
+        }
+
+        .upload-btn:hover {
+            background: #1b4332;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .disease-card {
+            grid-column: span 2;
+        }
+
+        .diagnosis-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .diagnosis-label {
+            color: #666;
+        }
+
+        .severity {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .image-container {
+            width: 100%;
+            height: 200px;
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+
+        .upload-placeholder {
+            text-align: center;
+            color: #666;
+        }
+
+        .iot-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .iot-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            background: #d4edda;
+        }
+
+        .iot-details {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .iot-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .predictions-section {
+            margin-top: 2rem;
+        }
+
+        .predictions-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        .prediction-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .prediction-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .planting-icon { background: #2d6a4f; }
+        .harvesting-icon { background: #17a2b8; }
+        .yield-icon { background: #28a745; }
+
+        .prediction-title {
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+
+        .prediction-details {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .progress-bar {
+            background: #e9ecef;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745, #20c997);
+            transition: width 0.3s ease;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .flash-messages {
+            margin-bottom: 1rem;
+        }
+
+        .flash-message {
+            padding: 0.75rem 1rem;
+            border-radius: 4px;
+            margin-bottom: 0.5rem;
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .nav-btn {
+            padding: 0.75rem 1.5rem;
+            border: 2px solid #2d6a4f;
+            background: transparent;
+            color: #2d6a4f;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover {
+            background: #2d6a4f;
+            color: white;
+        }
+
+        .treatment-info {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+
+        .treatment-info h4 {
+            color: #2d6a4f;
+            margin-bottom: 0.5rem;
+        }
+
+        .treatment-info p {
+            color: #666;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .disease-card {
+                grid-column: span 1;
+            }
+            
+            .predictions-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .iot-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">AgriSense</div>
+        <ul class="nav-links">
+            <li><a href="/" class="active">Dashboard</a></li>
+            <li><a href="/disease">Disease</a></li>
+            <li><a href="/iot">IoT & Growth</a></li>
+            <li><a href="/market">Market & Partnerships</a></li>
+        </ul>
+        <div class="user-avatar">A</div>
+    </nav>
+
+    <div class="container">
+        <div class="dashboard-header">
+            <h1 class="dashboard-title">Smart Agriculture Dashboard</h1>
+            <form action="/upload" method="post" enctype="multipart/form-data" style="display: inline;">
+                <input type="file" name="file" id="fileInput" class="file-input" accept="image/*" onchange="this.form.submit()">
+                <label for="fileInput" class="upload-btn">
+                    📤 Upload Crop Image
+                </label>
+            </form>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for message in messages %}
+                        <div class="flash-message">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="main-grid">
+            <div class="card disease-card">
+                <h2 class="card-title">Disease Diagnosis</h2>
+                <div class="diagnosis-info">
+                    <span class="diagnosis-label">Disease: 
+                        {% if diagnosis_result %}
+                            <strong>{{ diagnosis_result.disease }}</strong>
+                        {% else %}
+                            <span style="color: #666;">Upload image for diagnosis</span>
+                        {% endif %}
+                    </span>
+                    <span class="severity">
+                        {% if diagnosis_result %}
+                            Severity: {{ diagnosis_result.severity }}
+                        {% endif %}
+                    </span>
+                </div>
+                
+                <div class="image-container">
+                    {% if uploaded_image %}
+                        <img src="{{ url_for('static', filename='uploads/' + uploaded_image) }}" alt="Uploaded crop image">
+                    {% else %}
+                        <div class="upload-placeholder">
+                            <div style="font-size: 3rem; margin-bottom: 0.5rem;">🌿</div>
+                            <div>Click "Upload Crop Image" to analyze your crop</div>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                {% if diagnosis_result %}
+                    <div class="treatment-info">
+                        <h4>💊 Treatment</h4>
+                        <p>{{ diagnosis_result.treatment }}</p>
+                    </div>
+                    <div class="treatment-info" style="margin-top: 0.5rem;">
+                        <h4>🛡️ Prevention</h4>
+                        <p>{{ diagnosis_result.prevention }}</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">IoT Monitoring</h2>
+                <div class="iot-info">
+                    <div class="iot-icon">🌱</div>
+                    <div>
+                        <h3>Soil Health</h3>
+                        <div class="iot-details">
+                            pH: {{ iot_data.soil_health.ph }}<br>
+                            Nutrients: {{ iot_data.soil_health.nutrients }}<br>
+                            Moisture: {{ iot_data.soil_health.moisture }}%
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="iot-info">
+                    <div class="iot-icon" style="background: #d1ecf1;">🍃</div>
+                    <div>
+                        <h3>Plant Health</h3>
+                        <div class="iot-details">
+                            Growth: {{ iot_data.plant_health.growth }}<br>
+                            Stress: {{ iot_data.plant_health.stress }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="iot-grid">
+            <div style="background: #f8d7da; border: 1px solid #f5c6cb; border-radius: 12px; padding: 1rem;">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div style="color: #dc3545; font-size: 1.2rem;">⚠️</div>
+                    <div>
+                        <h4 style="color: #721c24; margin-bottom: 0.25rem;">Weather Alert</h4>
+                        <p style="color: #721c24; font-size: 0.9rem;">{{ iot_data.weather_alert.warning }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="predictions-section">
+            <h2 class="card-title">Growth Predictions</h2>
+            <div class="predictions-grid">
+                <div class="prediction-card">
+                    <div class="prediction-icon planting-icon">📅</div>
+                    <div class="prediction-title">Planting Window</div>
+                    <div class="prediction-details">{{ predictions.planting.window }}</div>
+                </div>
+                
+                <div class="prediction-card">
+                    <div class="prediction-icon harvesting-icon">⏰</div>
+                    <div class="prediction-title">Harvest Time</div>
+                    <div class="prediction-details">{{ predictions.harvesting.window }}</div>
+                </div>
+                
+                <div class="prediction-card">
+                    <div class="prediction-icon yield-icon">📈</div>
+                    <div class="prediction-title">Expected Yield</div>
+                    <div class="prediction-details">{{ predictions.yield.expected }} kg/acre</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: {{ predictions.yield.progress }}%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="nav-buttons">
+            <a href="/iot" class="nav-btn">📊 Detailed IoT & Growth Analysis</a>
+            <a href="/market" class="nav-btn">📈 Market Prices & Partnerships</a>
+        </div>
+    </div>
+
+    <script>
+        // Add some interactivity
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto-refresh data every 30 seconds
+            setInterval(() => {
+                console.log('Auto-refreshing IoT data...');
+                // In production, you'd use AJAX to update data
+            }, 30000);
+        });
+    </script>
+</body>
+</html>
